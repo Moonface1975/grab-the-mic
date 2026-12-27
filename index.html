@@ -119,7 +119,7 @@ dialog{border:0;border-radius:24px;padding:24px;max-width:600px;width:calc(100% 
 dialog h3{margin:18px 0 4px}dialog ul{margin:0;padding-left:20px;color:var(--soft)}dialog .chip{margin-top:20px}
 </style>
 <dialog id="help" aria-labelledby="ht"><h2 id="ht">How to play</h2><p class="soft">Grab the Mic is the karaoke race for people who can’t sing. Nobody scores for hitting the notes. It’s all about remembering a lyric first.</p>
-<h3>Each round</h3><ul><li>Flip the card so everyone sees the word at the same moment. Players on the far side read the upside-down copy. If the screen faces one way, turn off “Two-way card”.</li><li>The first player to think of a song taps their name. Only they may sing.</li><li>Sing at least one line of a <b>real</b> song containing the word. It needn’t be in the title, and a variation counts.</li><li>The rest of the group judges. If it counts, move forward the spaces on the card.</li></ul>
+<h3>Each round</h3><ul><li>Flip the card so everyone sees the word at the same moment. Players on the far side read the upside-down copy. If the screen faces one way, turn off “Two-way card”.</li><li>The first player to think of a song taps their name. Only they may sing.</li><li>Start singing before the timer runs out. Once you’ve started, you can finish the line.</li><li>Sing at least one line of a <b>real</b> song containing the word. It needn’t be in the title, and a variation counts.</li><li>The rest of the group judges. If it counts, move forward the spaces on the card.</li></ul>
 <h3>The Mute Token 🤐</h3><ul><li>Sing a wrong or made-up lyric and you take the token: no speaking or singing for the rest of this word <i>and</i> the next one.</li><li>The same word stays in play for everyone else.</li><li>Break your silence and you move back one space. There’s a button for that on the board.</li><li>There’s only one token. If someone else gets it wrong, it passes to them and you’re free.</li></ul>
 <h3>Steals ⚡</h3><p class="soft">The first time a word goes wrong, everyone else gets 5 seconds to grab it for a bonus space. After that it’s back to normal.</p>
 <h3>Twist cards</h3><p class="soft">Some cards add a rule, such as “80s only” or “sung like opera”. They’re worth one extra space, and ignoring the twist earns the Mute Token. A twist replaces any challenge from the board.</p>
@@ -146,14 +146,14 @@ const OPT={
 pack:['Word pack',[['xmas','🎄 Christmas','carols, Santa & snow'],['family','Family mix','easy & medium classics'],['all','Everything','all the classic words'],['tricky','Tricky','medium & hard only'],['own','Just ours','only your own words']]],
 goal:['Race to the finish',[[8,'Quick','first to 8 spaces'],[12,'Classic','first to 12 spaces'],[18,'Marathon','first to 18 spaces']]],
 board:['Board',[['classic','Classic board','just race'],['challenge','Challenge board','solo / bands / full volume spaces']]],
-secs:['Singing timer',[[0,'No timer','take your time'],[15,'15 seconds','gentle pressure'],[8,'8 seconds','no stalling!'],[5,'5 seconds','panic mode!']]],
+secs:['Time to start singing',[[1,'1 second','pure instinct'],[2,'2 seconds','panic mode!'],[5,'5 seconds','no stalling!'],[10,'10 seconds','gentle pressure'],[0,'No timer','take your time']]],
 twists:['Twist cards',[[0,'None','words only'],[.25,'Some','about 1 card in 4'],[.5,'Lots','every other card']]],
 steals:['Steals',[[1,'Steals on','5 seconds to pounce on a wrong lyric'],[0,'Steals off','no bonus for pouncing']]]};
 const STYLE=['Any song, sung like opera','Any song, in a whisper','Any song, as a slow ballad','Any song, with actions'];
 const TWIST={xmas:['Traditional carols only','Christmas pop only, no carols','NOT a Christmas song','Released before 1990','Released since 1990',...STYLE],classic:['60s or 70s only','80s only','90s only','2000 or later','Motown, soul or disco','From a musical or film','Rock songs only','Female singer','Male singer','British acts only','Boy bands or girl groups','Duets only',...STYLE]};
 const DARE={S:'Solo artists only',B:'Bands or groups only','!':'Full volume: stand up!'};
 const KEY='grab-the-mic-1';
-let S={screen:'setup',names:['','','',''],opt:{pack:'xmas',goal:12,board:'classic',secs:15,twists:.25,steals:1},own:'',two:true,sound:true,voice:true,seen:[]},undo=null,pop=false,lock=null,wantLock=true,lastSec=null;
+let S={screen:'setup',names:['','','',''],opt:{pack:'xmas',goal:12,board:'classic',secs:5,twists:.25,steals:1},own:'',two:true,sound:true,voice:true,seen:[]},undo=null,pop=false,lock=null,wantLock=true,lastSec=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.querySelectorAll('.mic').forEach(e=>e.innerHTML=mic(90));
 $('bars').innerHTML=[[14,'teal'],[32,'gold'],[22,'red'],[38,'pink'],[20,'blue'],[30,'teal'],[16,'gold']].map(([h,c],i)=>`<i style="height:${h}px;background:var(--${c});animation-delay:-${i*.27}s"></i>`).join('');
@@ -206,8 +206,8 @@ if(r.dataset.k!==S.P.map(p=>p.name).join('|')+g+S.opt.board||!r.children.length)
 r.innerHTML=`<div class="top"><h2>The race</h2><span class="soft">First to ${g} wins 🏁</span></div>`+S.P.map((p,i)=>`<div class="lane"><div><span class="name">${esc(p.name)}</span><span id="m${i}" style="margin-left:auto"></span><b id="s${i}"></b></div><div class="track">${Array.from({length:g-1},(_,j)=>{const d=dare(j+1);return `<i class="${d?'ch':''}" style="left:${(j+1)/g*100}%">${d}</i>`}).join('')}<span class="end">🏁</span><span class="tok" id="t${i}" style="--c:${p.c}">${esc([...p.name][0].toUpperCase())}</span></div></div>`).join('')+`<p class="soft">${S.opt.board==='challenge'?'S = solo artists, B = bands, ! = full volume. ':''}Correct lyric = move the spaces on the card. Wrong lyric = Mute Token, and the word stays in play for everyone else.</p>`}
 S.P.forEach((p,i)=>{$('t'+i).style.left=p.pos/g*100+'%';$('s'+i).textContent=p.pos;$('m'+i).innerHTML=S.mute&&S.mute.p===i?`<button class="chip" data-do="spoke" data-v="${i}">🤐 Muted. They spoke? −1</button>`:''})}
 function tick(){if(S.screen!=='game'||!(S.phase==='steal'||S.phase==='sing'&&S.opt.secs))return;const st=S.phase==='steal',l=Math.max(0,S.end-Date.now()),s=Math.ceil(l/1000);
-document.querySelectorAll('.time i').forEach(e=>{e.style.transform=`scaleX(${l/(st?5:S.opt.secs)/1000})`;e.style.background=s<=3?'var(--red)':''});
-document.querySelectorAll('.left').forEach(e=>e.textContent=s?`${s} second${s===1?'':'s'} to ${st?'steal':'sing'}...`:'Time’s up! Over to the group.');
+document.querySelectorAll('.time i').forEach(e=>{e.style.transform=`scaleX(${l/(st?5:S.opt.secs)/1000})`;e.style.background=l<(st?5:S.opt.secs)*400?'var(--red)':''});
+document.querySelectorAll('.left').forEach(e=>e.textContent=s?`${s} second${s===1?'':'s'} to ${st?'steal':'start singing'}...`:'Time’s up! Over to the group.');
 if(s!==lastSec){if(lastSec!==null){if(s===0)tone(FX.up);else if(s<=3)tone(FX.tick)}lastSec=s}
 if(st&&!l&&!window.buzzHold){S.turn=(S.turn||0)+1;S.phase='open';show()}}
 setInterval(tick,100);
@@ -230,7 +230,7 @@ no(){if(S.phase!=='sing')return;mark();S.turn=(S.turn||0)+1;S.mute={p:S.who,unti
 spoke(b){mark();const p=S.P[+b.dataset.v];p.pos=Math.max(0,p.pos-1);show()},
 undo(){if(!undo)return;S.turn=(S.turn||0)+1;JSON.parse(undo).forEach((v,i)=>S[KEEP[i]]=v);undo=null;S.screen='game';S.end=Date.now()+(S.phase==='steal'?5:S.opt.secs)*1000;lastSec=null;show();awake()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b)});
-const boot=d=>{let o=d&&d.screen?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.screen&&o.names)S={...S,...o,opt:{...S.opt,...o.opt}};show();awake()};
+const boot=d=>{let o=d&&d.screen?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.screen&&o.names)S={...S,...o,opt:{...S.opt,...o.opt}};if(!OPT.secs[1].some(x=>x[0]===S.opt.secs))S.opt.secs=5;show();awake()};
 boot();
 window.GTM={get S(){return S},DO,tone,show,chips};
 }</script>
