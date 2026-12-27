@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Grab the Mic buzzer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#181c3a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Public+Sans:wght@400;700;800&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#181c3a;color:#fff;font:18px/1.45 'Public Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+h1,#top,#buzz,.go{font-family:'Bricolage Grotesque','Public Sans',sans-serif;font-weight:800}
+form,main{min-height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+form{justify-content:center;gap:14px}h1{font-size:46px;line-height:1;margin:0 0 12px}h1 b{color:#ec5b64}
+label{font-weight:700}input{width:100%;height:58px;border:2px solid #5c6190;border-radius:16px;background:#262b52;color:#fff;font:700 22px 'Public Sans',sans-serif;padding:0 16px;margin-top:6px;-webkit-user-select:text;user-select:text}#code{text-transform:uppercase;letter-spacing:.15em}
+.go{height:64px;border:0;border-radius:18px;background:#ec5b64;color:#fff;font-size:23px;box-shadow:0 7px 0 #c63c45;margin-top:8px}
+:focus-visible{outline:3px solid #f6c85a;outline-offset:3px}
+.err{color:#ffc0c5;font-weight:700;margin:0}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c3c6f0;font-weight:700}#bar button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;min-height:44px}
+#top{font-size:31px;line-height:1.12;text-align:center;margin:18px 0 6px;overflow-wrap:anywhere}#sub{text-align:center;color:#c3c6f0;min-height:54px;margin:0}
+#buzz{flex:none;width:min(82vw,50dvh,400px);aspect-ratio:1;margin:auto;border:0;border-radius:50%;background:#363b63;color:#9ca1cc;font-size:44px;line-height:1.05;box-shadow:0 14px 0 #23284d;touch-action:none;padding:20px}
+#buzz.on{background:#ec5b64;color:#fff;box-shadow:0 14px 0 #c63c45,0 0 60px #ec5b6488}#buzz.on:active,#buzz.hit{transform:translateY(10px);box-shadow:0 4px 0 #c63c45}#buzz.hit{background:#f6c85a;color:#181c3a;box-shadow:0 4px 0 #c39a35}#buzz.mine{background:#4fb5a9;color:#0c2522;box-shadow:0 14px 0 #378a80}
+#time{height:12px;border-radius:6px;background:#363b63;overflow:hidden;margin-top:18px}#time i{display:block;height:100%;background:#4fb5a9;transform-origin:left}
+#score{text-align:center;font-weight:700;margin:14px 0 0}
+</style></head><body>
+<form id="join" autocomplete="off"><h1>Grab<br>the <b>Mic</b></h1>
+<label>Room code<input id="code" maxlength="5" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
+<label>Your name<input id="name" maxlength="16" placeholder="Your name" autocapitalize="words"></label>
+<button class="go">Join the game</button><p class="err" id="err" role="alert"></p></form>
+<main id="play" hidden><div id="bar"><span id="me"></span><button id="leave">Leave</button></div>
+<div id="top" role="status"></div><p id="sub"></p><button id="buzz" disabled>BUZZ</button><div id="time"><i></i></div><p id="score"></p></main>
+<script src="config.js"></script>
+<script type="module">
+import {ready,connect,now,within,why,ref,onValue,set,update,remove,get,onDisconnect,serverTimestamp} from './fire.js';
+const $=i=>document.getElementById(i),low=s=>String(s).trim().toLowerCase(),KEY='grab-the-mic-phone';
+let F,code,name,st,offs=[],hit=-1,online=false,warned='',lock;
+const mem=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY))||{};localStorage.setItem(KEY,JSON.stringify(v))}catch(e){return{}}};
+const awake=async()=>{if(lock)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)awake()});
+$('code').value=location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);$('name').value=mem().name||'';
+const mePath=()=>ref(F.db,`rooms/${code}/players/${F.uid}`);
+async function join(){const c=$('code').value.trim().toUpperCase(),n=$('name').value.trim(),b=document.querySelector('.go');$('err').textContent='';
+  if(!ready)return $('err').textContent='Phone buzzers haven’t been set up on this site yet.';
+  if(!/^[A-Z]{5}$/.test(c))return $('err').textContent='Type the 5-letter code from the main screen.';
+  if(!n)return $('err').textContent='Add your name.';
+  b.disabled=true;awake();
+  try{F=await within(connect());const r=(await within(get(ref(F.db,'rooms/'+c)))).val();
+    if(!r||!r.host){$('err').textContent='No room with that code. Check the main screen.';return}
+    const dup=Object.entries(r.players||{}).some(([u,p])=>u!==F.uid&&low(p.name)===low(n));
+    if(dup&&warned!==c+low(n)){warned=c+low(n);$('err').textContent=`Someone has already joined as ${n}. Pick another name, or tap Join again if that was you.`;return}
+    code=c;name=n;await within(set(mePath(),{name:n,joined:now(),on:true}));mem({name:n,code:c});history.replaceState(null,'','#'+c);
+    $('join').hidden=true;$('play').hidden=false;$('me').textContent=n;
+    offs=[onValue(ref(F.db,`rooms/${c}/state`),s=>{st=s.val();render()}),onValue(ref(F.db,`rooms/${c}/host`),s=>{if(!s.exists())leave('The room has closed. Thanks for playing!')}),
+      onValue(ref(F.db,'.info/connected'),s=>{online=!!s.val();if(online){onDisconnect(ref(F.db,`rooms/${code}/players/${F.uid}/on`)).set(false).then(()=>code&&update(mePath(),{on:true})).catch(()=>{})}render()})];
+  }catch(e){console.warn(e);code=null;$('err').textContent=why(e)}finally{b.disabled=false}}
+function leave(m){offs.forEach(f=>f());offs=[];if(!m&&code){onDisconnect(ref(F.db,`rooms/${code}/players/${F.uid}/on`)).cancel();remove(mePath()).catch(()=>{})}code=st=null;mem({name});$('play').hidden=true;$('join').hidden=false;$('err').textContent=m||''}
+$('join').onsubmit=e=>{e.preventDefault();join()};$('leave').onclick=()=>leave();
+const mineIn=()=>(st.names||[]).some(x=>low(x)===low(name));
+const canBuzz=()=>online&&st&&st.screen==='game'&&mineIn()&&low(st.mute||'')!==low(name)&&hit!==st.turn&&(st.phase==='open'||st.phase==='steal'||st.phase==='soon')&&now()>=(st.at||0);
+function press(e){if(e)e.preventDefault();if(!canBuzz())return;const turn=st.turn;hit=turn;
+  set(ref(F.db,`rooms/${code}/buzz/t${turn}/${F.uid}`),{t:Math.round(now()),at:serverTimestamp()}).catch(()=>{});if(navigator.vibrate)navigator.vibrate(60);render()}
+$('buzz').addEventListener('pointerdown',press);$('buzz').addEventListener('click',press);
+const put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
+function render(){if(!code)return;let t='',s='',b='BUZZ',c='';const me=low(name);
+  if(!st)t='You’re in!';
+  else{const live=st.phase!=='soon'||now()>=st.at,muted=low(st.mute||'')===me,card=st.word?`${st.word}${st.twist?' · '+st.twist:''}`:'';
+    if(!mineIn()){t=st.screen==='setup'?'Waiting for a place':'Game in progress';s=st.screen==='setup'?'Ask for your name to be added on the main screen.':'You’ll be in the next one.'}
+    else if(st.screen==='setup'){t=`You’re in, ${name}!`;s='The game starts on the main screen.'}
+    else if(st.screen==='over'){t=low(st.winner)===me?'🏆 You win!':`${st.winner} wins!`;s='Stay here for the next game.'}
+    else if(st.phase==='sing'){const m=low(st.who)===me;t=m?'You’ve got the mic!':`${st.who} has the mic`;s=card;b=m?'SING!':'LOCKED';c=m?'mine':''}
+    else if(muted){t='🤐 You’re muted';s='Not a word, or you go back a space.';b='MUTED'}
+    else if(st.phase==='ready'||!live){t='Eyes on the card';s='Your buzzer unlocks when it flips.';b='WAIT'}
+    else if(hit===st.turn){t='Buzzed!';s='Checking who was first...';b='BUZZED';c='hit'}
+    else{t=st.phase==='steal'?'⚡ Steal it!':'Know a lyric?';s=card||'Hit it!'}
+    if(canBuzz())c='on'}
+  if(!online){t='Reconnecting...';s='Check your signal.';if(c==='on')c=''}
+  put('top',t);put('sub',s);put('buzz',b);$('buzz').className=c;$('buzz').disabled=c!=='on';
+  const tm=st&&st.secs&&st.end&&(st.phase==='sing'||st.phase==='steal')&&st.screen==='game';$('time').style.visibility=tm?'':'hidden';if(tm)$('time').firstChild.style.transform=`scaleX(${Math.max(0,Math.min(1,(st.end-now())/st.secs/1000))})`;
+  const i=st&&st.pos&&st.screen!=='setup'?(st.names||[]).findIndex(x=>low(x)===me):-1;put('score',i>=0?`${st.pos[i]||0} of ${st.goal} spaces`:'')}
+setInterval(render,40);
+if($('code').value&&mem().code===$('code').value&&mem().name)join();
+</script></body></html>

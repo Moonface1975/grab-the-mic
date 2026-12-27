@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Grab the Mic</title>
+<meta name="claude:search" content="A party game for 2 to 10 players sharing one screen. A word card flips, players race to tap their name and sing a real lyric containing it, and tokens race along a board. Includes Christmas and classic word packs, a singing timer, a Mute Token, steals, twist cards, your own words and a challenge board. Bright karaoke look with a dark navy card that reads both ways up.">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#15192f;--soft:#4b5070;--line:#cbd3ec;--field:#f2f5fd;--red:#ec5b64;--redd:#c63c45;--teal:#4fb5a9;--teald:#378a80;--gold:#f6c85a;--pink:#ee77b5;--blue:#4f95f5;--night:#181c3a;--lilac:#b0b3e6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 'Public Sans',system-ui,sans-serif;background:radial-gradient(60% 420px at 0 0,#f6dbe2,transparent),radial-gradient(60% 420px at 100% 0,#dcdaf9,transparent),#e4eaf7;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque','Public Sans',sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:25px}h3{font-size:18px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 20px;box-shadow:0 14px 34px #1b224419}
+.soft{color:var(--soft)}
+.big{display:block;width:100%;min-height:64px;padding:14px;border:0;border-radius:18px;background:var(--red);color:#fff;font:800 22px 'Bricolage Grotesque','Public Sans',sans-serif;box-shadow:0 8px 0 var(--redd),0 20px 30px #ec5b6433;margin-bottom:8px;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 var(--redd)}
+.big.teal{background:var(--teal);box-shadow:0 8px 0 var(--teald)}.big.dark{background:var(--ink);box-shadow:0 8px 0 #989aa6}
+.night{background:radial-gradient(60% 45% at 50% 0,#4b443d,transparent),radial-gradient(50% 45% at 100% 100%,#43243f,transparent),var(--night);color:#fff;border-radius:28px;box-shadow:0 18px 40px #1b224433}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<section id="setup">
+<style>
+.hero{display:grid;gap:24px;align-items:center;margin-bottom:24px}
+.tag{color:#b8343e;font-weight:700;font-size:15px;margin-bottom:10px}
+h1{font-size:clamp(62px,11vw,100px);font-weight:800;line-height:.98;letter-spacing:-.045em}h1 b{color:var(--red)}
+.lead{font-size:20px;color:var(--soft);max-width:26em;margin-top:18px}.lead b{color:var(--ink)}
+.poster{padding:28px 20px;text-align:center}.poster h2{font-size:28px;margin:10px 0 6px}.poster p{color:var(--lilac)}
+.dots{display:flex;gap:12px;justify-content:center}.dots i{width:11px;height:11px;border-radius:50%}
+.bars{display:flex;gap:7px;justify-content:center;align-items:flex-end;height:38px;margin-top:18px}.bars i{width:8px;border-radius:4px;animation:eq 1s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes eq{to{transform:scaleY(.45)}}
+.steps{display:grid;gap:12px;margin-bottom:22px}.steps .panel{display:flex;gap:14px;padding:18px;box-shadow:none}
+.num{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:800}
+#players{display:grid;gap:12px;margin:18px 0 14px}
+.row{display:flex;gap:9px;align-items:center}
+.tok{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;border:3px solid #fff;box-shadow:0 2px 7px #1b224455;background:var(--c)}
+.row input{flex:1;height:52px;border:2px solid var(--line);border-radius:14px;background:var(--field);padding:0 15px;font-weight:700}.row input::placeholder{color:#676c89;font-weight:400}
+.x{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:18px}
+.add{border:2px dashed var(--line);background:#fff;border-radius:14px;height:48px;padding:0 20px;font-weight:700;margin-bottom:22px}
+#err{color:#b8343e;font-weight:700;margin:0 0 12px}
+.opts h3{font:700 17px 'Public Sans',sans-serif;margin:20px 0 9px}.opts>div{display:flex;flex-wrap:wrap;gap:9px}
+.opt{border:2px solid var(--line);background:var(--field);border-radius:28px;padding:8px 18px;min-height:56px;font-weight:700;line-height:1.25}.opt small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#own{display:block;width:100%;margin:10px 0 6px;border:2px solid var(--line);border-radius:14px;background:var(--field);padding:12px 15px;font:inherit;font-weight:700;color:inherit;resize:vertical}#own::placeholder{color:#676c89;font-weight:400}
+.opt[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.opt[aria-pressed=true] small{color:#c9cbe0}
+@media(min-width:700px){.hero{grid-template-columns:1.35fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}#players{grid-template-columns:1fr 1fr}}
+</style>
+<div class="hero"><div>
+<p class="tag">2 to 10 players, one screen, no singing talent required</p>
+<h1>Grab<br>the <b>Mic</b></h1>
+<p class="lead">A word appears. Race to grab the mic and <b>sing a real song lyric containing that word</b>. Fastest memory wins. Best voice irrelevant.</p>
+</div><div class="night poster"><div class="mic"></div><h2>Your word is...</h2><p>...revealed to everyone at the same moment. First to tap their name sings.</p><div class="bars" id="bars"></div></div></div>
+<div class="steps">
+<div class="panel"><span class="num" style="background:var(--gold)">1</span><div><h3>Flip the word</h3><p class="soft">Lay this screen in the middle. The card reads both ways up and the word is called out loud. It might be worth 1, 2 or 3 spaces.</p></div></div>
+<div class="panel"><span class="num" style="background:var(--pink)">2</span><div><h3>Grab &amp; sing</h3><p class="soft">First to think of a song taps their name and sings a line containing the word. A variation counts: “winner” works for WIN.</p></div></div>
+<div class="panel"><span class="num" style="background:var(--teal)">3</span><div><h3>Mind the Mute Token</h3><p class="soft">Made-up or wrong lyric? You’re muted for the rest of this word and the next. Everyone else keeps racing.</p></div></div>
+</div>
+<style>#room .big{background:var(--blue);color:#0b1230;box-shadow:0 8px 0 #2c67b8;margin-top:16px}#room .big:disabled{background:#c5c9d8;color:#4b5070;box-shadow:none}
+.live{display:grid;gap:18px;align-items:center;margin-top:14px}.qr{width:100%;max-width:230px;margin:auto}.qr svg{display:block;width:100%;height:auto}.code{font:800 44px/1 'Bricolage Grotesque','Public Sans',sans-serif;letter-spacing:.08em;margin:4px 0 12px}.joinurl{overflow-wrap:anywhere}.joined{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.joined .chip{min-height:0;background:var(--field)}
+.buzznote{font-weight:800;margin-bottom:12px!important}
+@media(min-width:600px){.live{grid-template-columns:230px 1fr}}</style>
+<div class="panel" id="room" style="margin-bottom:22px"><h2>Phone buzzers</h2><p class="soft">Optional. Everyone buzzes in on their own phone, and the fastest gets the mic.</p>
+<p id="roommsg" role="alert" style="font-weight:700;margin-top:10px" hidden></p><button class="big" id="roomopen" disabled>📱 Open a room for phones</button>
+<div class="live" id="roomlive" hidden><div class="qr"></div><div><p class="soft">Scan the code, or go to <b class="joinurl"></b> and type</p><div class="code"></div><h3>Joined</h3><div class="joined" aria-live="polite"></div><button class="chip" id="roomclose">Close the room</button></div></div></div>
+<div class="panel" style="margin-bottom:22px"><h2>Who’s playing?</h2><p class="soft">Add everyone round the table, up to 10. Empty boxes are ignored.</p>
+<div id="players"></div><button class="add" id="add">+ Add a player</button><p id="err" role="alert" hidden></p>
+<button class="big" data-do="start">🎤 Start the game</button></div>
+<div class="panel opts" style="margin-bottom:24px"><h2>Set the stage</h2><p class="soft">Swap packs and rules any time before you start.</p><div id="opts" style="display:block"></div><h3><label for="own">Your own words</label></h3><div style="display:block"><p class="soft">In-jokes, family names, places. Separate them with commas or new lines. They’re shuffled in near the start of whichever pack you choose.</p><textarea id="own" rows="3" autocomplete="off" placeholder="e.g. golf, Portugal, Grandad, sausage"></textarea><p class="soft" id="ownmsg" role="status"></p></div></div>
+<button class="big" data-do="start">🎤 Start the game</button>
+</section>
+
+<section id="game" hidden>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chip{background:#fff;border:1px solid var(--line);border-radius:24px;min-height:44px;padding:8px 16px;font-weight:700;font-size:16px}.chip span{font-weight:400;color:var(--soft)}
+.table{display:grid;gap:18px;align-items:start}
+.card{container-type:inline-size;padding:22px 16px;text-align:center}
+.face{min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.flip{transform:rotate(180deg)}.fold{display:flex;align-items:center;gap:16px;color:var(--lilac);margin:16px 0;font-weight:700}.fold::before,.fold::after{content:"";flex:1;height:2px;background:#4d5170}
+.face p{color:var(--lilac);max-width:25em}.who{font-size:27px;font-weight:800}
+.word{font:800 min(92px,calc(116cqw/var(--n)))/1 'Public Sans',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.pop{animation:pop .35s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(.5);opacity:0}}
+.worth{background:var(--gold);color:var(--ink);font-weight:800;border-radius:24px;padding:6px 16px}.twist{background:var(--blue);color:#0b1230;font-weight:800;border-radius:16px;padding:7px 18px;font-size:20px}.dare{background:var(--pink);color:var(--ink);font-weight:800;border-radius:16px;padding:6px 16px}
+.time{width:80%;height:13px;border-radius:7px;background:#43465f;overflow:hidden}.time i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left}
+.act{margin-top:18px;text-align:center}.act>.soft{margin-bottom:14px}.act h2{margin-bottom:4px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
+.grab{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.grab button{min-height:72px;border:0;border-radius:18px;background:var(--c);color:#fff;font:800 21px 'Bricolage Grotesque','Public Sans',sans-serif;padding:8px;overflow-wrap:anywhere;box-shadow:inset 0 -6px 0 #0003}.grab button:disabled{background:#c5c9d8;color:#4b5070;cursor:not-allowed}.grab small{display:block;font:600 14px 'Public Sans',sans-serif}
+.minor{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.minor .chip{border-radius:14px;border-width:2px}
+.race .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;font-weight:700}
+.lane{padding:11px 0 13px;border-bottom:1px dashed var(--line)}.lane:last-of-type{border:0}
+.lane div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:700;align-items:center;margin-bottom:9px}.lane b{font-size:19px;font-variant-numeric:tabular-nums}
+.lane .name{overflow-wrap:anywhere}.lane .chip{min-height:44px;font-size:14px;padding:6px 12px;margin-left:auto}
+.track{position:relative;height:34px;margin:0 17px}.track::before{content:"";position:absolute;inset:15px 0;height:5px;background:#e3e8f5;border-radius:3px}
+.track i{position:absolute;top:17px;width:9px;height:9px;border-radius:50%;background:var(--line);translate:-50% -50%;font:800 12px/20px 'Public Sans',sans-serif;text-align:center}
+.track i.ch{width:20px;height:20px;background:var(--gold)}.track .end{position:absolute;left:100%;top:17px;translate:-50% -50%;font-size:20px;line-height:1}
+.track .tok{position:absolute;top:17px;translate:-50% -50%;width:34px;height:34px;transition:left .6s cubic-bezier(.3,1.4,.5,1)}
+@media(min-width:760px){.table{grid-template-columns:1.35fr 1fr}}
+</style>
+<div class="chips" id="chips"></div>
+<div class="table"><div><div class="night card" id="card"></div><div class="act" id="act"></div></div>
+<div class="panel race" id="race"></div></div>
+</section>
+
+<section id="over" hidden>
+<style>
+#over{max-width:640px;margin:auto}#over .night{padding:34px 20px;text-align:center;margin-bottom:22px}#over .night h2{font-size:clamp(34px,8vw,54px);margin:12px 0 8px;overflow-wrap:anywhere}#over .night p{color:var(--lilac)}
+#over ol{list-style:none;padding:0;margin:12px 0 0}#over li{display:flex;gap:12px;align-items:center;padding:9px 0;font-weight:700}#over li b{margin-left:auto}
+</style>
+<div class="night"><div class="mic"></div><h2 id="winner"></h2><p id="wsub"></p></div>
+<div class="panel" style="margin-bottom:22px"><h2>Final standings</h2><ol id="stand"></ol></div>
+<button class="big" data-do="again">🎤 Play again</button><div class="minor" style="margin-top:18px"><button class="chip" data-do="undo">Undo that last call</button><button class="chip" data-do="setup">Change players or settings</button></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:24px;max-width:600px;width:calc(100% - 32px);max-height:86vh;overflow:auto;color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#15192fb0}
+dialog h3{margin:18px 0 4px}dialog ul{margin:0;padding-left:20px;color:var(--soft)}dialog .chip{margin-top:20px}
+</style>
+<dialog id="help" aria-labelledby="ht"><h2 id="ht">How to play</h2><p class="soft">Grab the Mic is the karaoke race for people who can’t sing. Nobody scores for hitting the notes. It’s all about remembering a lyric first.</p>
+<h3>Each round</h3><ul><li>Flip the card so everyone sees the word at the same moment. Players on the far side read the upside-down copy. If the screen faces one way, turn off “Two-way card”.</li><li>The first player to think of a song taps their name. Only they may sing.</li><li>Sing at least one line of a <b>real</b> song containing the word. It needn’t be in the title, and a variation counts.</li><li>The rest of the group judges. If it counts, move forward the spaces on the card.</li></ul>
+<h3>The Mute Token 🤐</h3><ul><li>Sing a wrong or made-up lyric and you take the token: no speaking or singing for the rest of this word <i>and</i> the next one.</li><li>The same word stays in play for everyone else.</li><li>Break your silence and you move back one space. There’s a button for that on the board.</li><li>There’s only one token. If someone else gets it wrong, it passes to them and you’re free.</li></ul>
+<h3>Steals ⚡</h3><p class="soft">The first time a word goes wrong, everyone else gets 5 seconds to grab it for a bonus space. After that it’s back to normal.</p>
+<h3>Twist cards</h3><p class="soft">Some cards add a rule, such as “80s only” or “sung like opera”. They’re worth one extra space, and ignoring the twist earns the Mute Token. A twist replaces any challenge from the board.</p>
+<h3>Phone buzzers 📱</h3><p class="soft">Open a room on the setup screen and everyone scans the code. Buzzers unlock the moment the card flips. Tapping a name on this screen still works too.</p>
+<h3>Stuck?</h3><p class="soft">If nobody can think of a lyric, skip the word. Nobody moves.</p>
+<h3>Challenge board</h3><ul><li><b>S</b> Solo artists only.</li><li><b>B</b> Bands or groups only.</li><li><b>!</b> Full volume: stand up and belt it out.</li></ul><p class="soft">It depends on the space your token is on when you grab the mic. Ignore it and you take the Mute Token.</p>
+<h3>Winning</h3><p class="soft">First token to the finish wins. Big cards, twists and steals mean anyone can catch up.</p>
+<button class="chip" data-do="close">Got it</button></dialog>
+<dialog id="roomdlg" aria-labelledby="rt"><h2 id="rt">Join with your phone</h2><div class="live"><div class="qr"></div><div><p class="soft"><b class="joinurl"></b></p><div class="code"></div><div class="joined"></div></div></div><button class="chip" data-do="close">Back to the game</button></dialog>
+<dialog id="end" aria-labelledby="et"><h2 id="et">End this game?</h2><p class="soft">The scores will be cleared. Your players and settings stay.</p><div class="minor" style="justify-content:flex-start"><button class="chip" data-do="setup">End game</button><button class="chip" data-do="close">Keep playing</button></div></dialog>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#e0525b','#2f9488','#654de0','#c77a12','#d1468f','#2f78dd','#4d8a2f','#a04cc4','#b4552d','#475078'];
+const W=s=>s.split(' ');
+const PACK={
+xmas:[W('CHRISTMAS SANTA SNOW BELLS MERRY SLEIGH TREE STAR NIGHT REINDEER HOLY HOME WHITE JINGLE BABY KING WINTER ANGELS PRESENTS HAPPY JOY YEAR LOVE CHILD BOY BELL SING SONG SNOWING DAY TIME HEART GIFT RIDE BRIGHT FUN TOWN LAUGHING KISS EVERYONE CHRIST LORD GLORY'),
+W('SNOWMAN RUDOLPH MISTLETOE HOLLY MANGER BETHLEHEM CHIMNEY FIRE DRUM TOYS STOCKING CHILDREN COLD PEACE WORLD HEAVEN SHEPHERDS SILENT RED NOSE DREAMING LIGHTS DANCE DECK WISH HOUSE WINDOW DOOR HORSE FIELDS BORN SAVIOUR EARTH MOTHER VIRGIN SKY MOON FOGGY PARTY FRIENDS FAMILY LONELY BLUE TEARS WAR HOPE NEW TOMORROW STREET FAITHFUL TRIUMPHANT ROYAL CITY CRADLE CATTLE HAY CHOIR DEEP LISTEN SPECIAL MUMMY BEARD LIST NAUGHTY NICE'),
+W('IVY PARTRIDGE FROST CHESTNUTS TURKEY FIGGY SOLDIERS GOLD DONKEY WENCESLAS ROOFTOP CANDLES SNOWFLAKES WINE CAROLS SLEEP MIDNIGHT EAST RING LETTER FEAST KISSING CRACKERS PUDDING FROSTY HOLIDAY SCARF NORTH CORNCOB BUTTON CARROT BROOMSTICK ICE STONE IRON WATER MYRRH FRANKINCENSE INCENSE LAMB TRUMPET PIPERS LORDS LADIES SWANS GEESE HENS DOVES TURTLE PEAR CALLING DRUNK CAROLLERS TINSEL LANTERN BLANKET COAL SOOT WREATH FOREST FOUNTAIN PEASANT FLESH SPARROW ROBIN TRAFFIC DRIVING')],
+classic:[W('LOVE BABY HEART NIGHT DANCE GIRL BOY SUN RAIN HOME TIME WORLD EYES DAY MUSIC HAPPY CRAZY FIRE DREAM HAND KISS TONIGHT SING FRIEND BEAUTIFUL LIFE GOOD MAN WOMAN BLUE SMILE WALK RUN FEEL TOUCH HOLD STAY GONE ALONE FOREVER ALWAYS NEVER YESTERDAY TODAY PARTY SONG BODY LIPS FACE HAIR ARMS SOUL MIND TRUE SWEET WILD FREE YOUNG LIGHT DARK BLACK WHITE HOT COLD HEAD FEET ROCK ROLL BED LADY MAMA DADDY BROTHER SISTER WAIT LEAVE LOVER SORRY PLEASE BELIEVE'),
+W('WIN SKY STAR MOON ROAD CAR MONEY STREET WATER RIVER ANGEL HEAVEN SUMMER PHONE NAME CRY BROKEN FLY RADIO CITY TRAIN MORNING DANCING QUEEN KING GOLD SUGAR RED SHOES LONELY DOOR MOUNTAIN OCEAN SEA BEACH WAVES WIND SNOW ICE WINTER SPRING AUTUMN CLOUD STORM RAINBOW SUNSHINE SUNSET SHADOW FLAME BURNING SMOKE GHOST DEVIL HELL PRAYER CHURCH WEDDING RING DRESS HAT BOOTS POCKETS GUITAR DRUMS BAND RECORD DISCO FLOOR CLUB BAR WINE BEER DRUNK SOBER DRIVE HIGHWAY WHEELS ENGINE PLANE SHIP BOAT BRIDGE HOUSE WALLS ROOM STAIRS ROOF KEY CHAIN PRISON FREEDOM FIGHT WAR PEACE GUN SOLDIER HERO LEGEND STRANGER ENEMY LIAR SECRET PROMISE TEARS PAIN SCARS BLOOD BONES SKIN SHOULDER KNEES WINGS BIRD DOG CAT HORSE WOLF ROSES FLOWERS TREE LETTER PICTURE STORY MAGIC WISH LUCKY FOOL PARADISE MIDNIGHT FRIDAY SATURDAY SUNDAY MONDAY SEVENTEEN THOUSAND MILLION HUNDRED FASTER HIGHER LONDON AMERICA CALIFORNIA'),
+W('UMBRELLA HAMMER WINDOW COFFEE BICYCLE LIGHTNING DIAMOND TELEPHONE DOCTOR PAPER BREAD TIGER HURRICANE MIRROR CHAMPAGNE KITCHEN SATELLITE ELEPHANT POCKET WHISKEY THUNDER SCHOOL TEACHER MONKEY JEANS POSTMAN HOTEL LADDER BUTTERFLY PIANO NEWSPAPER VOLCANO GARDEN CIGARETTE ISLAND PARIS TOKYO AFRICA GEORGIA MEMPHIS MANHATTAN BROOKLYN MEXICO BERLIN TUESDAY WEDNESDAY JULY SEPTEMBER NOVEMBER DECEMBER PURPLE YELLOW SILVER VELVET LEATHER LIPSTICK PERFUME PYJAMAS SUITCASE TAXI AEROPLANE ROCKET SPACEMAN ASTRONAUT MARS GRAVITY ELECTRIC DYNAMITE BULLET KNIFE CASTLE THRONE CROWN PRINCE PIRATE COWBOY SAILOR MILKSHAKE HONEY CHERRY STRAWBERRY LEMON APPLE BANANA BUTTER TOAST BREAKFAST DINNER TEQUILA VODKA CROCODILE LION SNAKE SPIDER BUFFALO RHINO EAGLE BLACKBIRD DOLPHIN KANGAROO CAMERA TELEVISION CARPET CEILING CURTAIN PILLOW FRIDGE BATHROOM ELEVATOR CORNER MARKET SUPERMARKET FACTORY MINER ENGINEER WAITRESS LAWYER POLICE SHERIFF TROUBLE CONFETTI BALLOON CAROUSEL CIRCUS CLOWN PUPPET TROPHY CHAMPION UNIVERSE PLANET ECLIPSE AVALANCHE EARTHQUAKE TORNADO DESERT JUNGLE WATERFALL HARBOUR LIGHTHOUSE ANCHOR')]};
+const OPT={
+pack:['Word pack',[['xmas','🎄 Christmas','carols, Santa & snow'],['family','Family mix','easy & medium classics'],['all','Everything','all the classic words'],['tricky','Tricky','medium & hard only'],['own','Just ours','only your own words']]],
+goal:['Race to the finish',[[8,'Quick','first to 8 spaces'],[12,'Classic','first to 12 spaces'],[18,'Marathon','first to 18 spaces']]],
+board:['Board',[['classic','Classic board','just race'],['challenge','Challenge board','solo / bands / full volume spaces']]],
+secs:['Singing timer',[[0,'No timer','take your time'],[15,'15 seconds','gentle pressure'],[8,'8 seconds','no stalling!'],[5,'5 seconds','panic mode!']]],
+twists:['Twist cards',[[0,'None','words only'],[.25,'Some','about 1 card in 4'],[.5,'Lots','every other card']]],
+steals:['Steals',[[1,'Steals on','5 seconds to pounce on a wrong lyric'],[0,'Steals off','no bonus for pouncing']]]};
+const STYLE=['Any song, sung like opera','Any song, in a whisper','Any song, as a slow ballad','Any song, with actions'];
+const TWIST={xmas:['Traditional carols only','Christmas pop only, no carols','NOT a Christmas song','Released before 1990','Released since 1990',...STYLE],classic:['60s or 70s only','80s only','90s only','2000 or later','Motown, soul or disco','From a musical or film','Rock songs only','Female singer','Male singer','British acts only','Boy bands or girl groups','Duets only',...STYLE]};
+const DARE={S:'Solo artists only',B:'Bands or groups only','!':'Full volume: stand up!'};
+const KEY='grab-the-mic-1';
+let S={screen:'setup',names:['','','',''],opt:{pack:'xmas',goal:12,board:'classic',secs:15,twists:.25,steals:1},own:'',two:true,sound:true,voice:true,seen:[]},undo=null,pop=false,lock=null,wantLock=true,lastSec=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+document.querySelectorAll('.mic').forEach(e=>e.innerHTML=mic(90));
+$('bars').innerHTML=[[14,'teal'],[32,'gold'],[22,'red'],[38,'pink'],[20,'blue'],[30,'teal'],[16,'gold']].map(([h,c],i)=>`<i style="height:${h}px;background:var(--${c});animation-delay:-${i*.27}s"></i>`).join('');
+function mic(h){return `<div class="dots" style="margin-bottom:14px">${['gold','red','teal','pink','blue'].map(c=>`<i style="background:var(--${c})"></i>`).join('')}</div><svg height="${h}" viewBox="0 0 64 100" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M7 32v3a25 25 0 0 0 50 0v-3" stroke="#ec5b64" stroke-width="7"/><path d="M32 60v26M14 95h36" stroke="#4fb5a9" stroke-width="8"/><rect x="19" y="2" width="26" height="48" rx="13" fill="#f6c85a"/><path d="M23 14h18M23 22h18M23 30h18M23 38h18" stroke="#181c3a" stroke-width="3"/></svg>`}
+
+// sound, voice, screen
+let ac;function tone(list){if(!S.sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();for(const [f,t,d,type='triangle',v=.18] of list){const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d)}}catch(e){}}
+const FX={flip:[[392,0,.12],[587,.09,.2]],grab:[[660,0,.1],[880,.08,.22]],yes:[[523,0,.15],[659,.11,.15],[784,.22,.35]],no:[[196,0,.25,'sawtooth',.1],[147,.2,.4,'sawtooth',.1]],tick:[[1000,0,.05]],up:[[220,0,.6,'square',.08]],win:[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.7]]};
+function say(){if(!S.voice)return;try{const u=new SpeechSynthesisUtterance(S.word[0].toLowerCase()+(S.twist?'. '+S.twist.toLowerCase():''));u.lang='en-GB';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+async function awake(){if(!wantLock||S.screen!=='game'||lock)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;if(S.screen==='game')chips()})}catch(e){lock=null}if(S.screen==='game')chips()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+
+// setup
+function setup(){
+$('players').innerHTML=S.names.map((n,i)=>`<div class="row"><span class="tok" style="--c:${COL[i]}">${i+1}</span><input id="p${i}" maxlength="16" autocomplete="off" aria-label="Player ${i+1} name" placeholder="Player ${i+1} name" value="${esc(n)}"><button class="x" data-do="del" data-v="${i}" aria-label="Remove player ${i+1}">×</button></div>`).join('');
+if($('own').value!==S.own)$('own').value=S.own;ownmsg();
+$('add').hidden=S.names.length>=10;
+$('opts').innerHTML=Object.entries(OPT).map(([k,[t,o]])=>`<h3>${t}</h3><div style="display:flex;flex-wrap:wrap;gap:9px">${o.map(([v,a,b])=>`<button class="opt" data-do="opt" data-k="${k}" data-v="${v}" aria-pressed="${S.opt[k]===v}">${a}<small>${b}</small></button>`).join('')}</div>`).join('')}
+const own=()=>{const all=[...new Set(S.own.toUpperCase().split(/[,;\n]+/).map(w=>w.trim().replace(/\s+/g,' ')).filter(Boolean))];return {ok:all.filter(w=>w.length<=14).slice(0,100),long:all.filter(w=>w.length>14)}};
+function ownmsg(){const o=own();$('ownmsg').textContent=(o.ok.length?`${o.ok.length} word${o.ok.length===1?'':'s'} ready.`:'')+(o.long.length?` Too long to fit (14 letters max): ${o.long.join(', ')}.`:'')}
+$('own').addEventListener('input',e=>{S.own=e.target.value;$('err').hidden=true;ownmsg();save()});
+$('players').addEventListener('input',e=>{S.names[+e.target.id.slice(1)]=e.target.value;$('err').hidden=true;save()});
+$('add').onclick=()=>{S.names.push('');save();setup();$('p'+(S.names.length-1)).focus()};
+const shuffle=d=>{for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d};
+function deck(){const p=S.opt.pack,mine=shuffle(own().ok.map(w=>[w,2,1]));if(p==='own')return mine;const has=new Set(mine.map(c=>c[0])),src=p==='xmas'?PACK.xmas:PACK.classic,d=[];src.forEach((l,i)=>{if(p==='family'&&i===2||p==='tricky'&&i===0)return;l.forEach(w=>has.has(w)||d.push([w,i+1]))});shuffle(d);const at=w=>S.seen.indexOf(w);d.sort((a,b)=>at(b[0])-at(a[0]));const top=d.splice(-Math.max(20,mine.length*2));return d.concat(shuffle(top.concat(mine)))}
+function start(){
+const n=S.names.map((x,i)=>({name:x.trim(),c:COL[i],pos:0})).filter(p=>p.name),low=n.map(p=>p.name.toLowerCase());
+const bad=n.length<2?'Add at least two names to start.':new Set(low).size<n.length?'Two players have the same name. Change one so you can tell them apart.':S.opt.pack==='own'&&own().ok.length<10?'“Just ours” needs at least 10 of your own words. Add more, or pick another pack.':'';
+if(bad){S.screen='setup';show();$('err').textContent=bad;$('err').hidden=false;$('err').scrollIntoView({block:'center'});return}
+Object.assign(S,{screen:'game',P:n,deck:deck(),round:1,phase:'ready',word:null,who:null,mute:null,twist:'',steal:false,stolen:false});undo=null;wantLock=true;show();scrollTo(0,0);awake()}
+
+// game
+const dare=p=>S.opt.board==='challenge'&&p>0&&p<S.opt.goal&&p%2===0?'SB!'[(p/2-1)%3]:'';
+const worth=()=>S.word[1]+(S.twist?1:0)+(S.steal?1:0);
+const spaces=n=>n+(n===1?' space':' spaces');
+function chips(){const c=(k,t,on)=>`<button class="chip" data-do="${k}" ${on==null?'':`aria-pressed="${on}"`}>${t}</button>`;
+$('chips').innerHTML=`<div class="chip">Round ${S.round} <span>· ${OPT.pack[1].find(o=>o[0]===S.opt.pack)[1].replace('🎄 ','')} pack · ${S.deck.length} cards left</span></div>`+c('two','⇅ Two-way card: '+(S.two?'on':'off'),S.two)+c('sound',S.sound?'🔊 Sound: on':'🔇 Sound: off',S.sound)+c('voice','🗣️ Voice: '+(S.voice?'on':'off'),S.voice)+c('awake',lock?'☀️ Screen stays on':wantLock?'⚠️ Screen may sleep: tap to retry':'🌙 Screen can sleep')+(window.roomChip?roomChip():'')+(undo?c('undo','↩ Undo'):'')+c('help','How to play')+c('askend','End game')}
+function face(){
+if(S.phase==='ready')return `${mic(66)}<b style="color:var(--lilac)">Next word card</b><p>Everyone ready? Eyes on the screen, thumbs at the ready. Flip when the room is set.</p>`;
+const w=S.word[0],v=worth(),p=S.P[S.who],d=p&&!S.twist&&dare(p.pos),st=S.phase==='steal';
+return `${p?`<div class="who disp">🎤 ${esc(p.name)} ${S.steal?'steals':'has'} the mic!</div>`:st?'<div class="who disp">⚡ Steal it!</div>':''}<div class="minor" style="align-items:center"><span style="color:var(--lilac);font-weight:700">Sing a lyric containing...</span><span class="worth">Worth ${spaces(st?v+1:v)}</span></div><div class="word ${pop?'pop':''}" style="--n:${Math.max(3,w.length)}">${esc(w)}</div>${S.twist?`<div class="twist">${S.twist}</div>`:''}${d?`<div class="dare">${d} · ${DARE[d]}</div>`:''}${p&&S.opt.secs||st?`<div class="time"><i></i></div><b class="left" style="color:var(--lilac)"></b>`:''}`}
+function game(){chips();
+const f=face();$('card').innerHTML=(S.two?`<div class="flip" aria-hidden="true"><div class="face">${f}</div></div><div class="fold">⇅</div>`:'')+`<div class="face">${f}</div>`;pop=false;
+$('act').innerHTML=S.phase==='ready'?`<button class="big" data-do="flip">🃏 Flip the word</button><p class="soft" style="margin-top:14px">No peeking, no humming in advance. The word lands for everyone at once.</p>`
+:S.phase!=='sing'?(S.phase==='steal'?`<h2>⚡ Steal for a bonus space</h2><p class="soft">Wrong lyric! Tap your name before the time runs out.</p>`:`<h2>Who’s got one?</h2><p class="soft">First to think of a song taps their name.</p>`)+`<div class="grab">${S.P.map((p,i)=>{const m=S.mute&&S.mute.p===i;return `<button data-do="grab" data-v="${i}" style="--c:${p.c}" ${m?'disabled':''}>${esc(p.name)}${m?'<small>🤐 Muted</small>':''}</button>`}).join('')}</div><div class="minor"><button class="chip" data-do="say">🗣️ Say the word again</button><button class="chip" data-do="skip">Nobody knows: skip it</button></div>`
+:`<h2>Group verdict?</h2><p class="soft">Real song, word in the lyric (a variation counts)? Then it counts. Made up, wrong word${S.twist?', or ignored the twist':S.opt.board==='challenge'?', or ignored a challenge':''}? Mute Token.</p><div class="two"><button class="big teal" data-do="yes">✅ It counts! +${worth()}</button><button class="big dark" data-do="no">🤐 Doesn’t count</button></div><div class="minor" style="margin-top:18px"><button class="chip" data-do="say">🗣️ Say the word again</button><button class="chip" data-do="back">Wrong tap: put the mic back</button></div>`;
+race();tick()}
+function race(){const g=S.opt.goal,r=$('race');
+if(r.dataset.k!==S.P.map(p=>p.name).join('|')+g+S.opt.board||!r.children.length){r.dataset.k=S.P.map(p=>p.name).join('|')+g+S.opt.board;
+r.innerHTML=`<div class="top"><h2>The race</h2><span class="soft">First to ${g} wins 🏁</span></div>`+S.P.map((p,i)=>`<div class="lane"><div><span class="name">${esc(p.name)}</span><span id="m${i}" style="margin-left:auto"></span><b id="s${i}"></b></div><div class="track">${Array.from({length:g-1},(_,j)=>{const d=dare(j+1);return `<i class="${d?'ch':''}" style="left:${(j+1)/g*100}%">${d}</i>`}).join('')}<span class="end">🏁</span><span class="tok" id="t${i}" style="--c:${p.c}">${esc([...p.name][0].toUpperCase())}</span></div></div>`).join('')+`<p class="soft">${S.opt.board==='challenge'?'S = solo artists, B = bands, ! = full volume. ':''}Correct lyric = move the spaces on the card. Wrong lyric = Mute Token, and the word stays in play for everyone else.</p>`}
+S.P.forEach((p,i)=>{$('t'+i).style.left=p.pos/g*100+'%';$('s'+i).textContent=p.pos;$('m'+i).innerHTML=S.mute&&S.mute.p===i?`<button class="chip" data-do="spoke" data-v="${i}">🤐 Muted. They spoke? −1</button>`:''})}
+function tick(){if(S.screen!=='game'||!(S.phase==='steal'||S.phase==='sing'&&S.opt.secs))return;const st=S.phase==='steal',l=Math.max(0,S.end-Date.now()),s=Math.ceil(l/1000);
+document.querySelectorAll('.time i').forEach(e=>{e.style.transform=`scaleX(${l/(st?5:S.opt.secs)/1000})`;e.style.background=s<=3?'var(--red)':''});
+document.querySelectorAll('.left').forEach(e=>e.textContent=s?`${s} second${s===1?'':'s'} to ${st?'steal':'sing'}...`:'Time’s up! Over to the group.');
+if(s!==lastSec){if(lastSec!==null){if(s===0)tone(FX.up);else if(s<=3)tone(FX.tick)}lastSec=s}
+if(st&&!l&&!window.buzzHold){S.turn=(S.turn||0)+1;S.phase='open';show()}}
+setInterval(tick,100);
+function next(){S.round++;S.phase='ready';S.word=S.who=null;S.twist='';S.steal=S.stolen=false;if(S.mute&&S.round>S.mute.until)S.mute=null}
+function over(){const r=[...S.P].sort((a,b)=>b.pos-a.pos);$('winner').textContent=r[0].name+' wins!';$('wsub').textContent=`Champion of the mic after ${S.round} round${S.round===1?'':'s'}.`;$('stand').innerHTML=r.map(p=>`<li><span class="tok" style="--c:${p.c}">${esc([...p.name][0].toUpperCase())}</span>${esc(p.name)}<b>${spaces(p.pos)}</b></li>`).join('')}
+function show(){for(const s of['setup','game','over'])$(s).hidden=S.screen!==s;({setup,game,over})[S.screen]();save();if(window.onShow)onShow()}
+const KEEP=['P','round','phase','word','who','mute','deck','twist','steal','stolen'],mark=()=>undo=JSON.stringify(KEEP.map(k=>S[k]));
+const DO={start,again:start,help:()=>$('help').showModal(),askend:()=>$('end').showModal(),close:()=>document.querySelectorAll('dialog').forEach(d=>d.close()),
+setup(){DO.close();S.screen='setup';undo=null;lock&&lock.release();show();scrollTo(0,0)},
+opt(b){const o=OPT[b.dataset.k][1].find(o=>String(o[0])===b.dataset.v);S.opt[b.dataset.k]=o[0];document.querySelectorAll(`[data-k=${b.dataset.k}]`).forEach(e=>e.setAttribute('aria-pressed',e===b));save()},
+del(b){const i=+b.dataset.v;S.names.splice(i,1);if(S.names.length<2)S.names.push('');setup();save()},
+two(){S.two=!S.two;show()},sound(){S.sound=!S.sound;chips();save();tone(FX.grab)},voice(){S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}chips();save()},
+awake(){if(lock){wantLock=false;lock.release()}else{wantLock=true;awake()}},say,
+flip(){if(S.phase!=='ready')return;if(!S.deck.length)S.deck=deck();S.word=S.deck.pop();S.seen=S.seen.filter(w=>w!==S.word[0]).concat(S.word[0]);S.phase='open';{const t=TWIST[S.opt.pack==='xmas'?'xmas':'classic'];S.twist=!S.word[2]&&S.word[1]<3&&Math.random()<S.opt.twists/({xmas:.62,all:.61,tricky:.5}[S.opt.pack]||1)?t[Math.random()*t.length|0]:''}undo=null;pop=true;tone(FX.flip);say();show()},
+grab(b){if(S.phase!=='open'&&S.phase!=='steal')return;S.steal=S.phase==='steal';S.who=+b.dataset.v;S.phase='sing';S.end=Date.now()+S.opt.secs*1000;lastSec=null;try{speechSynthesis.cancel()}catch(e){}tone(FX.grab);show()},
+back(){S.turn=(S.turn||0)+1;S.who=null;S.phase=S.steal?'steal':'open';S.steal=false;S.end=Date.now()+5000;lastSec=null;show()},
+skip(){mark();next();show()},
+yes(){if(S.phase!=='sing')return;mark();const p=S.P[S.who];p.pos=Math.min(S.opt.goal,p.pos+worth());if(p.pos>=S.opt.goal){S.screen='over';tone(FX.win);lock&&lock.release();show();scrollTo(0,0)}else{tone(FX.yes);next();show()}},
+no(){if(S.phase!=='sing')return;mark();S.turn=(S.turn||0)+1;S.mute={p:S.who,until:S.round+1};S.who=null;S.steal=false;S.phase=S.opt.steals&&!S.stolen?'steal':'open';S.stolen=true;S.end=Date.now()+5000;lastSec=null;tone(FX.no);show()},
+spoke(b){mark();const p=S.P[+b.dataset.v];p.pos=Math.max(0,p.pos-1);show()},
+undo(){if(!undo)return;S.turn=(S.turn||0)+1;JSON.parse(undo).forEach((v,i)=>S[KEEP[i]]=v);undo=null;S.screen='game';S.end=Date.now()+(S.phase==='steal'?5:S.opt.secs)*1000;lastSec=null;show();awake()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](b)});
+const boot=d=>{let o=d&&d.screen?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.screen&&o.names)S={...S,...o,opt:{...S.opt,...o.opt}};show();awake()};
+boot();
+window.GTM={get S(){return S},DO,tone,show,chips};
+}</script>
+<script src="config.js"></script><script src="qrcode.js"></script><script type="module" src="host.js"></script></body></html>
